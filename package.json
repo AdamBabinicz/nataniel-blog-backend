@@ -3,11 +3,9 @@
   "version": "1.0.0",
   "description": "backend of app",
   "main": "app.js",
-  "type": "module",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js",
-    "build": "npm install"
+    "dev": "nodemon app.js"
   },
   "author": "",
   "license": "ISC",
