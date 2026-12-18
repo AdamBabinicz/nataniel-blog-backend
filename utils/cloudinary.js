@@ -1,4 +1,4 @@
-const cloudinary = require("cloudinary");
+const cloudinary = require('cloudinary');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -6,43 +6,43 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Cloudinary Upload Image
 const cloudinaryUploadImage = async (fileToUpload) => {
   try {
-    const data = await cloudinary.uploader.upload(fileToUpload, {
-      resource_type: "auto",
-    });
-    return data;
+    return await cloudinary.v2.uploader.upload(fileToUpload, { resource_type: 'auto' });
   } catch (error) {
     console.log(error);
-    throw new Error("Wewnętrzny błąd serwera (cloudinary)");
+    throw new Error('Wewnętrzny błąd serwera (cloudinary)');
   }
 };
 
-// Cloudinary Remove Image
-const cloudinaryRemoveImage = async (imagePublicId) => {
+const cloudinaryRemoveImage = async (imagePublicId, resourceType = 'image') => {
+  if (!imagePublicId) return null;
   try {
-    const result = await cloudinary.uploader.destroy(imagePublicId);
-    return result;
+    const type = resourceType === 'video' ? 'video' : 'image';
+    return await cloudinary.v2.uploader.destroy(imagePublicId, { resource_type: type });
   } catch (error) {
     console.log(error);
-    throw new Error("Wewnętrzny błąd serwera (cloudinary)");
+    throw new Error('Wewnętrzny błąd serwera (cloudinary)');
   }
 };
 
-// Cloudinary Remove Multiple Image
 const cloudinaryRemoveMultipleImage = async (publicIds) => {
+  if (!publicIds || !publicIds.length) return null;
   try {
-    const result = await cloudinary.v2.api.delete_resources(publicIds);
-    return result;
+    return await cloudinary.v2.api.delete_resources(publicIds);
   } catch (error) {
     console.log(error);
-    throw new Error("Wewnętrzny błąd serwera (cloudinary)");
+    throw new Error('Wewnętrzny błąd serwera (cloudinary)');
   }
 };
 
-module.exports = {
-  cloudinaryUploadImage,
-  cloudinaryRemoveImage,
-  cloudinaryRemoveMultipleImage,
+const cloudinaryRemoveMediaList = async (mediaItems) => {
+  if (!Array.isArray(mediaItems) || mediaItems.length === 0) return;
+  for (const item of mediaItems) {
+    if (item && item.publicId) {
+      await cloudinaryRemoveImage(item.publicId, item.resourceType || 'image');
+    }
+  }
 };
+
+module.exports = { cloudinaryUploadImage, cloudinaryRemoveImage, cloudinaryRemoveMultipleImage, cloudinaryRemoveMediaList };

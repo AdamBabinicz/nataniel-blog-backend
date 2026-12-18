@@ -1,63 +1,26 @@
-const mongoose = require("mongoose");
-const Joi = require("joi");
+const mongoose = require('mongoose');
+const Joi = require('joi');
 
-// Post Schema
-const PostSchema = new mongoose.Schema(
-  {
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 2,
-      maxlength: 200,
-    },
-    description: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 10,
-    },
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    category: {
-      type: String,
-      required: true,
-    },
-    image: {
-      type: Object,
-      default: {
-        url: "",
-        publicId: null,
-      },
-    },
-    likes: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-      },
-    ],
-  },
-  {
-    timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
-  }
-);
+const MediaSchema = new mongoose.Schema({
+  url: { type: String, required: true },
+  publicId: { type: String, default: null },
+  resourceType: { type: String, enum: ['image', 'video'], default: 'image' },
+}, { _id: false });
 
-// Populate Comment For This Post
-PostSchema.virtual("comments", {
-  ref: "Comment",
-  foreignField: "postId",
-  localField: "_id",
-});
+const PostSchema = new mongoose.Schema({
+  title: { type: String, required: true, trim: true, minlength: 2, maxlength: 200 },
+  description: { type: String, required: true, trim: true, minlength: 10 },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  category: { type: String, required: true },
+  image: { type: Object, default: { url: '', publicId: null } },
+  media: { type: [MediaSchema], default: [] },
+  likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+}, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
-// Post Model
-const Post = mongoose.model("Post", PostSchema);
+PostSchema.virtual('comments', { ref: 'Comment', foreignField: 'postId', localField: '_id' });
 
-// Validate Create Post
+const Post = mongoose.model('Post', PostSchema);
+
 function validateCreatePost(obj) {
   const schema = Joi.object({
     title: Joi.string().trim().min(2).max(200).required(),
@@ -67,7 +30,6 @@ function validateCreatePost(obj) {
   return schema.validate(obj);
 }
 
-// Validate Update Post
 function validateUpdatePost(obj) {
   const schema = Joi.object({
     title: Joi.string().trim().min(2).max(200),
@@ -77,8 +39,4 @@ function validateUpdatePost(obj) {
   return schema.validate(obj);
 }
 
-module.exports = {
-  Post,
-  validateCreatePost,
-  validateUpdatePost,
-};
+module.exports = { Post, validateCreatePost, validateUpdatePost };
